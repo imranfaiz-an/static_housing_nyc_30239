@@ -1,10 +1,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(
-    width="medium",
-    layout_file="layouts/data_exploration.slides.json",
-)
+app = marimo.App(width="medium")
 
 
 @app.cell
@@ -138,6 +135,16 @@ def _(alt, net_housing, nyc_blue, nyc_orange, pl):
     _final.configure_axis(labelFontSize=12, titleFontSize=14).configure_legend(
         labelFontSize=12, titleFontSize=14
     ).configure_title(fontSize=18)
+    return (net_housing_percent,)
+
+
+@app.cell
+def _(net_housing_percent, pl):
+    net_housing_percent.filter(
+            (pl.col("Job_Type") == "Alteration") & (pl.col("PermitYear") > 2010)
+        ).drop("Job_Type", "ClassANet").sort(by="PermitYear").with_columns(
+        (pl.col("percent_cat") * 100).round(2)
+        ).write_json("../labs/d3-lab/housing_pct.json")
     return
 
 
@@ -557,7 +564,6 @@ def _(alt, housing_by_borough, labels_df):
     (_base + _labels).configure_axis(
         labelFontSize=12, titleFontSize=14
     ).configure_legend(labelFontSize=12, titleFontSize=14)
-
     return
 
 
